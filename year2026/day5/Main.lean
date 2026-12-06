@@ -40,9 +40,11 @@ def push (m : Microwave n) : List (Microwave n) :=
 
 def step (state : State) : State :=
   let (todo, seen) := state
-  let cands := Std.HashSet.ofList ((todo.flatMap λ t => push (microwave t)).map (·.time))
-  let small := cands.fold (λ acc x => if x < 10000 then acc.insert x else acc) ({} : Std.HashSet Nat)
-  ((small.diff seen).toList, seen.union small)
+  let cands := (todo.flatMap λ t => push (microwave t))
+    |>.map (·.time)
+    |>.filter (· < 10000)
+    |> Std.HashSet.ofList
+  ((cands.diff seen).toList, seen.union cands)
 
 def states := Std.Iter.repeat step ([0], {})
 
